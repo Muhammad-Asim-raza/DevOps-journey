@@ -1,0 +1,53 @@
+source ../../day66-practice/configs/alb-config.sh 2>/dev/null || { APP_SG=sg-app-demo; }
+REGION="${AWS_DEFAULT_REGION:-us-east-1}"
+APP="devops-journey"
+============================================
+   LAUNCH TEMPLATE
+============================================
+# Latest Amazon Linux 2023 AMI via SSM (never hardcode AMI IDs)
+AMI=$(aws ssm get-parameter \
+  --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+  --query Parameter.Value --output text --region "$REGION" 2>/dev/null) || AMI="ami-0demo123456"
+echo "AMI: $AMI  (resolved from the public SSM parameter)"
+USERDATA=$(base64 -w0 ../configs/userdata.sh 2>/dev/null || base64 ../configs/userdata.sh | tr -d '\n')
+cat > ../configs/launch-template.json << EOF
+{
+  "ImageId": "$AMI",
+  "InstanceType": "t3.micro",
+  "SecurityGroupIds": ["$APP_SG"],
+  "IamInstanceProfile": {"Name": "${APP}-ec2-profile"},
+  "MetadataOptions": {"HttpTokens": "required", "HttpPutResponseHopLimit": 1},
+  "BlockDeviceMappings": [{"DeviceName": "/dev/xvda",
+    "Ebs": {"VolumeSize": 20, "VolumeType": "gp3", "Encrypted": true,
+            "DeleteOnTermination": true}}],
+  "Monitoring": {"Enabled": true},
+  "UserData": "$USERDATA",
+  "TagSpecifications": [{"ResourceType": "instance",
+    "Tags": [{"Key": "Name", "Value": "${APP}-asg-instance"},
+             {"Key": "ManagedBy", "Value": "AutoScaling"}]}]
+}
+EOF
+aws ec2 create-launch-template --launch-template-name "${APP}-lt" \
+    --version-description "v1 baseline" \
+    --launch-template-data file://../configs/launch-template.json \
+    --region "$REGION" >/dev/null 2>&1 && echo "✅ Launch template created" \
+    || echo "(would create; needs credentials and an instance profile)"
+
+[ KEY POINTS ]
+  HttpTokens=required      IMDSv2 only (Day 56 SSRF protection)
+  IamInstanceProfile       role not keys (Day 54)
+  Encrypted gp3 root       Day 56 best practice
+  Monitoring.Enabled       1-minute metrics so scaling reacts faster
+  AMI via SSM parameter    always current, no stale hardcoded IDs
+
+[ NEW VERSION ON CHANGE ]
+echo "  aws ec2 create-launch-template-version --launch-template-name ${APP}-lt \\"
+echo "    --source-version 1 --version-description 'v2 new AMI' \\"
+echo "    --launch-template-data '{"ImageId":"ami-NEW"}'"
+  Templates are immutable per version: change = new version.
+
+[ GOLDEN AMI vs USER DATA ]
+  User data runs on every launch: slow scale-out, can fail on
+  package mirrors. Bake the app into an AMI (Packer, EC2 Image
+  Builder) so new instances serve traffic in seconds.
+============================================
