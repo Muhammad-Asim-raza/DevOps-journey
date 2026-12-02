@@ -1,0 +1,32 @@
+============================================
+   CREATE AUTO SCALING GROUP
+============================================
+aws autoscaling create-auto-scaling-group   --auto-scaling-group-name "${APP}-asg"   --launch-template LaunchTemplateName="${APP}-lt",Version='$Latest'   --min-size 2 --max-size 6 --desired-capacity 2   --vpc-zone-identifier "$SUBNETS"   --target-group-arns "$TG_ARN"   --health-check-type ELB --health-check-grace-period 120   --default-instance-warmup 120   --new-instances-protected-from-scale-in   --tags Key=Project,Value=devops-journey,PropagateAtLaunch=true   --region "$REGION" 2>/dev/null && echo "✅ ASG created" || echo "(would create)"
+
+[ FLAG BY FLAG ]
+  --min 2 --max 6 --desired 2  HA floor of 2 (one per AZ), cost cap 6
+  --vpc-zone-identifier        PRIVATE subnets in 2+ AZs (Day 55)
+  --target-group-arns          auto register/deregister with the ALB
+  --health-check-type ELB      replace instances the ALB calls unhealthy
+                               (default EC2 type misses a hung app)
+  --health-check-grace-period  seconds before health checks count
+                               (> boot + app start; too low = kill loop)
+  --default-instance-warmup    new instances excluded from metric
+                               averages until warmed up
+
+  Note: the last flag above protects NEW instances from scale-in.
+  Remove it unless you manage protection yourself; most ASGs
+  should NOT use it.
+
+[ INSPECT ]
+  aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names devops-journey-asg
+  aws autoscaling describe-scaling-activities --auto-scaling-group-name devops-journey-asg \
+    --max-items 10     <- WHY it launched/terminated (first debug stop)
+  aws autoscaling describe-auto-scaling-instances
+
+[ SELF-HEALING DEMO ]
+  Terminate one instance manually and watch a replacement appear:
+  aws autoscaling terminate-instance-in-auto-scaling-group \
+    --instance-id i-XXXX --no-should-decrement-desired-capacity
+  (--should-decrement-desired-capacity would shrink the group instead)
+============================================
