@@ -1,0 +1,76 @@
+============================================
+   SCALING POLICIES
+============================================
+
+[ 1. TARGET TRACKING (start here) ]
+  You state a target; AWS creates and manages the alarms.
+
+  CPU example:
+  aws autoscaling put-scaling-policy --auto-scaling-group-name devops-journey-asg \
+    --policy-name cpu-50 --policy-type TargetTrackingScaling \
+    --target-tracking-configuration '{
+      "TargetValue": 50.0,
+      "PredefinedMetricSpecification":
+        {"PredefinedMetricType": "ASGAverageCPUUtilization"}}'
+
+  Better for web fleets: requests per target (configs/target-tracking.json):
+  aws autoscaling put-scaling-policy --auto-scaling-group-name devops-journey-asg \
+    --policy-name rps-per-target --policy-type TargetTrackingScaling \
+    --target-tracking-configuration file://../configs/target-tracking.json
+
+  Why requests/target beats CPU: it measures the work arriving,
+  so it reacts BEFORE CPU climbs, and it works for I/O-bound apps.
+  ResourceLabel format: app/<lb-name>/<lb-id>/targetgroup/<tg-name>/<tg-id>
+  Scale-out is aggressive; scale-in is deliberately conservative.
+
+[ 2. STEP SCALING (needs your own alarm) ]
+  Different response by breach size:
+    CPU 60-75%  → +1 instance
+    CPU 75-90%  → +2 instances
+    CPU >90%    → +4 instances
+  aws autoscaling put-scaling-policy --auto-scaling-group-name devops-journey-asg \
+    --policy-name cpu-steps --policy-type StepScaling \
+    --adjustment-type ChangeInCapacity --metric-aggregation-type Average \
+    --estimated-instance-warmup 120 \
+    --step-adjustments MetricIntervalLowerBound=0,MetricIntervalUpperBound=15,ScalingAdjustment=1 \
+                       MetricIntervalLowerBound=15,ScalingAdjustment=3
+  Intervals are relative to the alarm threshold. Then point a
+  CloudWatch alarm's --alarm-actions at the returned PolicyARN.
+  Use when you need custom shape; otherwise prefer target tracking.
+
+[ 3. SCHEDULED ]
+  Known patterns: pre-scale before the 9am rush, shrink at night.
+  aws autoscaling put-scheduled-update-group-action \
+    --auto-scaling-group-name devops-journey-asg --scheduled-action-name weekday-morning \
+    --recurrence '0 8 * * MON-FRI' --time-zone Asia/Karachi \
+    --min-size 4 --max-size 12 --desired-capacity 4
+  aws autoscaling put-scheduled-update-group-action \
+    --auto-scaling-group-name devops-journey-asg --scheduled-action-name night \
+    --recurrence '0 22 * * *' --time-zone Asia/Karachi \
+    --min-size 2 --max-size 6 --desired-capacity 2
+  Dev/test: scale to 0 outside work hours for big savings.
+
+[ 4. PREDICTIVE ]
+  Learns daily/weekly cycles (needs about 24 h+ of history) and
+  scales ahead of the load. Start in forecast-only mode to compare
+  with reality before letting it act.
+  Combine: predictive (anticipate) + target tracking (react).
+
+[ COOLDOWN vs WARMUP ]
+  Warmup   : time a new instance needs before its metrics count.
+             Without it, the group sees 'still high load' from
+             instances not yet serving and over-scales.
+  Cooldown : minimum gap between scaling actions (mainly simple
+             scaling; target tracking uses warmup + its own logic).
+  Flapping (out, in, out, in) = thresholds too close, warmup too
+  short, or scale-in too eager. Fix with longer warmup and scale-in
+  conservatism.
+
+[ MULTIPLE POLICIES ]
+  If several target-tracking policies exist, the group scales out
+  when ANY needs capacity and scales in only if ALL agree.
+
+[ LOAD TEST IT ]
+  hey -z 5m -c 50 http://YOUR-ALB/health      (or: ab, wrk, k6)
+  watch: aws autoscaling describe-scaling-activities ...
+============================================

@@ -1,0 +1,9 @@
+{
+  "TargetValue": 1000.0,
+  "PredefinedMetricSpecification": {
+    "PredefinedMetricType": "ALBRequestCountPerTarget",
+    "ResourceLabel": "app/devops-journey-alb/ALBID/targetgroup/devops-journey-tg/TGID"
+  },
+  "ScaleInCooldown": 300,
+  "DisableScaleIn": false
+}
