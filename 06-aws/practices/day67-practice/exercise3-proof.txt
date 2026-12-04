@@ -1,0 +1,7 @@
+=== DEPLOYMENT AND COST ===
+Instance refresh = rolling update for VMs: MinHealthyPercentage,
+checkpoints (canary), AutoRollback.
+Lifecycle hooks: run code on launch/terminate (drain, log upload).
+Mixed instances: On-Demand base + Spot, several types, capacity
+rebalancing; keep baseline off Spot. Warm pools for slow boots.
+Max size is the cost safety brake. Golden AMI beats long user data.

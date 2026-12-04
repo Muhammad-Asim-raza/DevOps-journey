@@ -1,0 +1,8 @@
+=== LAUNCH TEMPLATE AND ASG ===
+Launch template: AMI, type, SG, instance profile, user data,
+IMDSv2 required, encrypted gp3, detailed monitoring. Versioned.
+AMI resolved from SSM parameter, never hardcoded.
+ASG: min/desired/max across 2+ private-subnet AZs, attached to the
+ALB target group, health-check-type ELB, grace period above boot time,
+default instance warmup. Self-healing replaces dead instances.
+First debug command: describe-scaling-activities.

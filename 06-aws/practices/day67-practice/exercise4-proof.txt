@@ -1,0 +1,6 @@
+=== TROUBLESHOOTING ===
+Capacity/quota errors, bad template references, boot loops from low
+grace period, never-scale causes (max, missing metric, warmup),
+never-scale-in causes (min, protection, other policies),
+flapping, ALB-unhealthy-but-EC2-healthy (SG/port/path).
+asg.yaml validated with UpdatePolicy and scheduled action.

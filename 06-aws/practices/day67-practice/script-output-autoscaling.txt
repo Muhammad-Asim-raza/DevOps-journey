@@ -1,0 +1,14 @@
+============================================
+   AUTO SCALING REFERENCE - Day 67
+============================================
+[ PIECES ]    launch template + ASG + policies + health checks
+[ CAPACITY ]  min (HA floor) / desired / max (cost brake), 2+ AZs
+[ HEALTH ]    type ELB for web fleets; grace > boot time
+[ POLICIES ]  target tracking (default) | step | scheduled | predictive
+[ METRIC ]    ALBRequestCountPerTarget > CPU for web apps
+[ WARMUP ]    keeps new instances out of averages
+[ DEPLOY ]    instance refresh: min healthy %, checkpoints, rollback
+[ HOOKS ]     lifecycle hooks for launch/terminate work
+[ COST ]      mixed On-Demand + Spot, scheduled scale-down, max cap
+[ DEBUG ]     describe-scaling-activities first
+============================================

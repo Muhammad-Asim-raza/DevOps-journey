@@ -1,0 +1,8 @@
+=== SCALING POLICIES ===
+Target tracking (default choice): CPU 50% or ALBRequestCountPerTarget.
+Step scaling: custom, alarm-driven, size of response by breach.
+Scheduled: known patterns, night/weekend scale-down.
+Predictive: forecast ahead, start in forecast-only mode.
+Warmup keeps new instances out of metrics until ready.
+Flapping fix: longer warmup, wider margins, conservative scale-in.
+Multiple target-tracking policies: out if ANY, in only if ALL.

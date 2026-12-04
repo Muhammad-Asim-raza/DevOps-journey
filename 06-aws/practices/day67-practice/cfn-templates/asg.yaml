@@ -1,0 +1,109 @@
+# ================================================
+# asg.yaml
+# Launch template + ASG + target tracking + scheduled action
+# Author: Asim Raza - Day 67
+# ================================================
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Auto Scaling group behind an ALB target group
+
+Parameters:
+  AppName:
+    Type: String
+    Default: devops-journey
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [development, staging, production]
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+  AppSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  TargetGroupArn:
+    Type: String
+  InstanceProfileName:
+    Type: String
+  RequestsPerTarget:
+    Type: Number
+    Default: 1000
+
+Conditions:
+  IsProduction: !Equals [!Ref Environment, production]
+
+Resources:
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: !Sub "${AppName}-${Environment}-lt"
+      LaunchTemplateData:
+        ImageId: !Ref LatestAmiId
+        InstanceType: !If [IsProduction, t3.medium, t3.micro]
+        SecurityGroupIds: [!Ref AppSecurityGroupId]
+        IamInstanceProfile:
+          Name: !Ref InstanceProfileName
+        MetadataOptions:
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+        Monitoring:
+          Enabled: true
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs:
+              VolumeSize: 20
+              VolumeType: gp3
+              Encrypted: true
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - {Key: Name, Value: !Sub "${AppName}-${Environment}"}
+
+  AutoScalingGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    UpdatePolicy:
+      AutoScalingRollingUpdate:
+        MinInstancesInService: 1
+        MaxBatchSize: 1
+        PauseTime: PT3M
+        WaitOnResourceSignals: false
+    Properties:
+      AutoScalingGroupName: !Sub "${AppName}-${Environment}-asg"
+      MinSize: !If [IsProduction, "2", "1"]
+      MaxSize: !If [IsProduction, "10", "3"]
+      DesiredCapacity: !If [IsProduction, "2", "1"]
+      VPCZoneIdentifier: !Ref PrivateSubnets
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      TargetGroupARNs: [!Ref TargetGroupArn]
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 120
+      DefaultInstanceWarmup: 120
+      MetricsCollection:
+        - Granularity: 1Minute
+      Tags:
+        - {Key: Name, Value: !Sub "${AppName}-${Environment}", PropagateAtLaunch: true}
+
+  CpuTargetTracking:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref AutoScalingGroup
+      PolicyType: TargetTrackingScaling
+      TargetTrackingConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ASGAverageCPUUtilization
+        TargetValue: 50
+
+  OfficeHoursScaleUp:
+    Type: AWS::AutoScaling::ScheduledAction
+    Condition: IsProduction
+    Properties:
+      AutoScalingGroupName: !Ref AutoScalingGroup
+      Recurrence: "0 8 * * MON-FRI"
+      TimeZone: Asia/Karachi
+      MinSize: 4
+
+Outputs:
+  AsgName:
+    Value: !Ref AutoScalingGroup
