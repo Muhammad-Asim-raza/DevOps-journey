@@ -1,0 +1,6 @@
+=== WAF ===
+Layer 7; attaches to ALB, API GW REST, CloudFront (not HTTP API directly).
+Web ACL: ordered rules, default action. Managed groups, rate-based rules.
+Roll out in COUNT mode first, tune false positives, then block.
+Regional vs CloudFront scope (us-east-1). Logs to S3/CW/Firehose,
+name prefix aws-waf-logs-. WAF supplements secure code, never replaces it.

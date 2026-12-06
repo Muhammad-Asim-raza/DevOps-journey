@@ -1,0 +1,12 @@
+============================================
+   AWS SECURITY REFERENCE - Day 68
+============================================
+[ KMS ]        envelope encryption; key policy; rotation; aliases
+[ SECRETS ]    Secrets Manager (rotate) | Parameter Store (config)
+[ WAF ]        managed rules + rate limit; COUNT first; ALB/APIGW REST/CF
+[ CLOUDTRAIL ] who did what; multi-region trail; validate logs
+[ GUARDDUTY ]  threat detection; findings -> EventBridge
+[ CONFIG ]     compliance rules + drift; Security Hub aggregates
+[ LAYERS ]     IAM > network > data(KMS) > edge(WAF) > detect
+[ GOLDEN ]     no keys in code; roles; rotate; log; least privilege
+============================================

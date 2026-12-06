@@ -1,0 +1,7 @@
+=== SECRETS ===
+Secrets Manager: rotation, cross-account, ~$0.40/secret.
+Parameter Store: config, free standard tier, no auto-rotation.
+Path-based names for scoped IAM. Cache secrets, refetch on auth failure.
+RDS --manage-master-user-password. ECS secrets valueFrom, EKS External
+Secrets/CSI with IRSA, Lambda fetch by name.
+Leak response: rotate, check CloudTrail, fix source.

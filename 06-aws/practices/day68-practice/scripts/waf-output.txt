@@ -1,0 +1,44 @@
+============================================
+   AWS WAF
+============================================
+
+[ 1. Create the web ACL ]
+  aws wafv2 create-web-acl --name devops-journey-acl --scope REGIONAL \
+    --default-action Allow={} \
+    --rules file://../configs/web-acl-rules.json \
+    --visibility-config SampledRequestsEnabled=true,CloudWatchMetricsEnabled=true,MetricName=devops-journey-acl \
+    --region us-east-1
+ACL_ARN=$(aws wafv2 create-web-acl --name devops-journey-acl --scope REGIONAL \
+    --default-action Allow={} --rules file://../configs/web-acl-rules.json \
+    --visibility-config SampledRequestsEnabled=true,CloudWatchMetricsEnabled=true,MetricName=devops-journey-acl \
+    --query Summary.ARN --output text --region "$REGION" 2>/dev/null) || ACL_ARN="arn:aws:wafv2:${REGION}:123456789012:regional/webacl/devops-journey-acl/demo"
+
+[ 2. Associate with the Day 66 ALB ]
+  aws wafv2 associate-web-acl --web-acl-arn $ACL_ARN --resource-arn $LB_ARN
+
+[ 3. THE SAFE ROLLOUT ]
+  a) Deploy managed groups in COUNT (OverrideAction Count) as above.
+  b) Watch sampled requests + CloudWatch metrics for 1-2 weeks.
+  c) Find false positives (legit requests that would be blocked),
+     add exclusions/scope-down for them.
+  d) Switch groups to block (OverrideAction None = use group's actions).
+  Going straight to block can take down legitimate traffic,
+  e.g. large JSON bodies tripping size rules.
+  The rate rule above blocks right away because 1000 req/5min per IP
+  is generous; tune for your traffic.
+
+[ 4. Test ]
+  curl -i "http://ALB/?id=1'%20OR%20'1'='1"        # SQLi-like probe
+  Look in WAF sampled requests / metrics for the rule that matched.
+  Only test against systems you own.
+
+[ 5. Logging ]
+  aws wafv2 put-logging-configuration --logging-configuration \
+    ResourceArn=$ACL_ARN,LogDestinationConfigs=arn:aws:logs:...:log-group:aws-waf-logs-devops
+  Destination name must start with  aws-waf-logs-.
+  Redact headers like authorization/cookie.
+
+[ WAF IS NOT A SUBSTITUTE FOR SECURE CODE ]
+  It reduces noise and blocks known patterns. Fix the SQL injection
+  in the app (Day 51 SAST); WAF is a seatbelt, not the brakes.
+============================================

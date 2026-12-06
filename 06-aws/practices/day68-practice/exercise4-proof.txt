@@ -1,0 +1,7 @@
+=== DETECTION ===
+CloudTrail (who did what), GuardDuty (threats), Config (compliance
+drift), Security Hub (aggregation), Inspector (vulns), Access Analyzer,
+Macie. Alarm on root use, StopLogging, key deletion, IAM changes.
+Compromised key: deactivate, investigate in CloudTrail, revoke
+sessions, rotate, hunt for new resources, post-mortem.
+security-baseline.yaml: KMS(Retain)+secret+WAF+GuardDuty validated.

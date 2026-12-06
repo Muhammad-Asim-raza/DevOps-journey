@@ -1,0 +1,13 @@
+#!/bin/bash
+echo "============================================"
+echo "   AWS SECURITY REFERENCE - Day 68"
+echo "============================================"
+echo "[ KMS ]        envelope encryption; key policy; rotation; aliases"
+echo "[ SECRETS ]    Secrets Manager (rotate) | Parameter Store (config)"
+echo "[ WAF ]        managed rules + rate limit; COUNT first; ALB/APIGW REST/CF"
+echo "[ CLOUDTRAIL ] who did what; multi-region trail; validate logs"
+echo "[ GUARDDUTY ]  threat detection; findings -> EventBridge"
+echo "[ CONFIG ]     compliance rules + drift; Security Hub aggregates"
+echo "[ LAYERS ]     IAM > network > data(KMS) > edge(WAF) > detect"
+echo "[ GOLDEN ]     no keys in code; roles; rotate; log; least privilege"
+echo "============================================"

@@ -1,0 +1,8 @@
+=== KMS ===
+Key types: AWS owned, AWS managed, customer managed (~$1/mo).
+Envelope encryption: data key encrypts data, KMS key encrypts data key.
+Key policy is the root of access; delegate to IAM, separate admins/users.
+kms:ViaService restricts use to a service. Enable rotation.
+Deletion waits 7-30 days and is irreversible: prefer disable + alarm.
+RDS/EBS encryption set at creation (snapshot-copy to convert).
+S3 Bucket Keys reduce request cost. Use aliases in config.
