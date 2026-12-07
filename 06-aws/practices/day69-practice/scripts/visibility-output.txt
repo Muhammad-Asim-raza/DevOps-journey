@@ -1,0 +1,42 @@
+============================================
+   COST VISIBILITY
+============================================
+
+[ 1. Monthly budget with 80% actual + 100% forecast alerts ]
+scripts/01-visibility.sh: line 18: ../configs/budget.json: No such file or directory
+scripts/01-visibility.sh: line 22: ../configs/budget-notifications.json: No such file or directory
+aws budgets create-budget --account-id "253918335624" \
+  --budget file://../configs/budget.json \
+  --notifications-with-subscribers file://../configs/budget-notifications.json
+  (would create; needs billing permissions)
+  FORECASTED alerts warn you BEFORE you overspend. (Day 53 + 64 promise,
+  now with forecasting.) Budgets can also trigger actions (e.g. apply
+  an IAM deny policy) when a limit is reached.
+
+[ 2. Cost by service, last 30 days ]
+  aws ce get-cost-and-usage --time-period Start=2026-11-07,End=2026-12-07 \
+    --granularity MONTHLY --metrics UnblendedCost \
+    --group-by Type=DIMENSION,Key=SERVICE
+  (needs Cost Explorer enabled + credentials)
+  Cost Explorer API calls cost about $0.01 each; the console is free.
+
+[ 3. Cost by tag (works only after the tag is ACTIVATED) ]
+  aws ce get-cost-and-usage --time-period Start=2026-11-07,End=2026-12-07 \
+    --granularity MONTHLY --metrics UnblendedCost \
+    --group-by Type=TAG,Key=Project
+  A big 'No tag' bucket = untagged spend nobody owns.
+
+[ 4. Tagging policy that actually works ]
+  Required tags: Project, Environment, Owner.
+  Enforce in IaC (CloudFormation Tags, stack-level tags propagate).
+  Enforce in AWS Organizations with tag policies; detect gaps with
+  AWS Config rule required-tags; Checkov in CI (Day 51).
+  Find untagged resources:
+  aws resourcegroupstaggingapi get-resources --tag-filters Key=Project
+
+[ 5. Cost Anomaly Detection ]
+  aws ce create-anomaly-monitor --anomaly-monitor \
+    MonitorName=services,MonitorType=DIMENSIONAL,MonitorDimension=SERVICE
+  aws ce create-anomaly-subscription ...   # alert threshold + email/SNS
+  Catches the runaway Lambda loop or crypto-mining incident within a day.
+============================================
