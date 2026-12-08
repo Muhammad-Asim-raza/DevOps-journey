@@ -1,0 +1,6 @@
+=== WELL-ARCHITECTED ===
+Six pillars: Operational Excellence, Security, Reliability,
+Performance Efficiency, Cost Optimization, Sustainability.
+Trade-offs decided by business impact per environment.
+Completed checklists/well-architected-review.md for the Phase 6 stack.
+cost-guardrails.yaml (budget + anomaly + SNS) validated.

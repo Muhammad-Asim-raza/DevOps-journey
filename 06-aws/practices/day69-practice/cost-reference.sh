@@ -1,0 +1,13 @@
+#!/bin/bash
+echo "============================================"
+echo "   COST + WELL-ARCHITECTED REFERENCE - Day 69"
+echo "============================================"
+echo "[ LOOP ]      see > cut waste > pay less per unit > guard"
+echo "[ SEE ]       tags (activated), Cost Explorer, Budgets, Anomaly, CUR"
+echo "[ WASTE ]     EBS, EIP, snapshots, idle LB, NAT, non-prod Multi-AZ, logs"
+echo "[ UNIT ]      right-size first; Savings Plans on floor; Spot; schedules"
+echo "[ NETWORK ]   gateway endpoints, cross-AZ, CloudFront, NAT awareness"
+echo "[ STORAGE ]   lifecycle, gp3, Intelligent-Tiering"
+echo "[ PILLARS ]   OpEx | Security | Reliability | Performance | Cost | Sustainability"
+echo "[ RULE ]      trade-offs by business impact, per environment"
+echo "============================================"

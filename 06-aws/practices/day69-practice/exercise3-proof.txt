@@ -1,0 +1,6 @@
+=== SAVINGS LEVERS ===
+Right-size THEN commit. Savings Plans on the stable floor.
+Spot for interruptible work. Schedule non-prod (office hours ~70% less).
+Serverless for spiky load; instances for steady high load (compute it).
+Storage lifecycle, gp3. NAT: S3/DynamoDB gateway endpoints, cross-AZ
+awareness, CloudFront. Log retention. Graviton for price-performance.

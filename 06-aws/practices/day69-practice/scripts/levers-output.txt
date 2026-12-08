@@ -1,0 +1,41 @@
+============================================
+   SAVINGS LEVERS
+============================================
+
+[ 1. Compute Optimizer recommendations ]
+  aws compute-optimizer update-enrollment-status --status Active
+  (needs ~14 days of metrics to recommend)
+aws compute-optimizer get-ec2-instance-recommendations \
+  --query 'instanceRecommendations[].[instanceArn,finding,currentInstanceType]' \
+  --output table --region "$REGION" 2>/dev/null || echo "  (opt in first; needs credentials)"
+
+[ 2. Schedule math: is it worth it? ]
+  Example rate $0.0416/hr (illustrative, check pricing page)
+  24x7:           $  30.37/month
+  Office hours:   $  10.98/month  (saves 64%)
+
+[ 3. NAT Gateway bypass for S3 (free Gateway endpoint) ]
+  aws ec2 create-vpc-endpoint --vpc-id vpc-xxx \
+    --service-name com.amazonaws.${REGION}.s3 --vpc-endpoint-type Gateway \
+    --route-table-ids rtb-PRIVATE
+  Large S3/ECR-layer downloads from private subnets stop flowing
+  through (and being billed by) the NAT Gateway.
+  Find the culprit: VPC Flow Logs + Athena, or CloudWatch
+  BytesOutToDestination on the NAT gateway.
+
+[ 4. Gp2 -> gp3, no downtime ]
+  aws ec2 modify-volume --volume-id vol-xxx --volume-type gp3
+
+[ 5. Set retention on every log group lacking it ]
+  for g in $(aws logs describe-log-groups --query 'logGroups[?retentionInDays==null].logGroupName' --output text); do
+    aws logs put-retention-policy --log-group-name "$g" --retention-in-days 30
+  done
+  Review before running: some groups may be compliance-required.
+
+[ 6. Savings Plan sizing method ]
+  Look at the last 30-60 days of the hourly On-Demand spend in
+  Cost Explorer. Commit to roughly the LOWEST sustained hourly
+  level (the floor), not the average. Leave peaks On-Demand/Spot.
+  Check Cost Explorer > Savings Plans > Recommendations.
+  Commitments are binding: be conservative until usage is predictable.
+============================================

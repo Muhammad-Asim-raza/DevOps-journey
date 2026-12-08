@@ -1,0 +1,5 @@
+=== VISIBILITY ===
+Tags (activate as cost allocation tags), Cost Explorer, Budgets
+(ACTUAL 80% + FORECASTED 100%), Anomaly Detection, CUR + Athena,
+Compute Optimizer, Pricing Calculator. Untagged "No tag" bucket =
+unowned spend. Enforce tags via IaC, tag policies, Config, Checkov.

@@ -1,0 +1,12 @@
+============================================
+   COST + WELL-ARCHITECTED REFERENCE - Day 69
+============================================
+[ LOOP ]      see > cut waste > pay less per unit > guard
+[ SEE ]       tags (activated), Cost Explorer, Budgets, Anomaly, CUR
+[ WASTE ]     EBS, EIP, snapshots, idle LB, NAT, non-prod Multi-AZ, logs
+[ UNIT ]      right-size first; Savings Plans on floor; Spot; schedules
+[ NETWORK ]   gateway endpoints, cross-AZ, CloudFront, NAT awareness
+[ STORAGE ]   lifecycle, gp3, Intelligent-Tiering
+[ PILLARS ]   OpEx | Security | Reliability | Performance | Cost | Sustainability
+[ RULE ]      trade-offs by business impact, per environment
+============================================

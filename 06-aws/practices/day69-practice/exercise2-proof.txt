@@ -1,0 +1,6 @@
+=== WASTE AUDIT ===
+Unattached EBS, unassociated EIPs, stopped instances, snapshots >90d,
+idle load balancers, NAT gateways, RDS non-prod Multi-AZ, EKS clusters,
+log groups without retention, gp2 volumes (convert to gp3).
+Audit is READ-ONLY first; tag, notify, wait, then delete; snapshot
+if unsure; automate reporting before deletion.
