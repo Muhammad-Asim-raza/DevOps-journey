@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Security layer - KMS key, DB secret, chained security groups
+
+Parameters:
+  AppName:
+    Type: String
+    Default: devops-journey
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [development, staging, production]
+  ContainerPort:
+    Type: Number
+    Default: 80
+
+Resources:
+  DataKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub "${AppName}-${Environment} data key"
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EnableIAMPolicies
+            Effect: Allow
+            Principal: {AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"}
+            Action: "kms:*"
+            Resource: "*"
+  DataKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/${AppName}-${Environment}"
+      TargetKeyId: !Ref DataKey
+
+  DbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${Environment}/${AppName}/db"
+      KmsKeyId: !Ref DataKey
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"dbadmin"}'
+        GenerateStringKey: password
+        PasswordLength: 24
+        ExcludeCharacters: '"@/\'
+
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB - internet ingress
+      VpcId: {"Fn::ImportValue": !Sub "${AppName}-${Environment}-VpcId"}
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App tasks - only from ALB
+      VpcId: {"Fn::ImportValue": !Sub "${AppName}-${Environment}-VpcId"}
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: !Ref ContainerPort
+          ToPort: !Ref ContainerPort
+          SourceSecurityGroupId: !Ref AlbSg
+  DbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Database - only from app tasks
+      VpcId: {"Fn::ImportValue": !Sub "${AppName}-${Environment}-VpcId"}
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref AppSg
+
+Outputs:
+  KeyArn:
+    Value: !GetAtt DataKey.Arn
+    Export: {Name: !Sub "${AppName}-${Environment}-KeyArn"}
+  SecretArn:
+    Value: !Ref DbSecret
+    Export: {Name: !Sub "${AppName}-${Environment}-SecretArn"}
+  AlbSgId:
+    Value: !Ref AlbSg
+    Export: {Name: !Sub "${AppName}-${Environment}-AlbSgId"}
+  AppSgId:
+    Value: !Ref AppSg
+    Export: {Name: !Sub "${AppName}-${Environment}-AppSgId"}
+  DbSgId:
+    Value: !Ref DbSg
+    Export: {Name: !Sub "${AppName}-${Environment}-DbSgId"}
