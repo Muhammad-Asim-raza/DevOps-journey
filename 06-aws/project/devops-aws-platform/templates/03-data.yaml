@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Data layer - RDS PostgreSQL in database subnets
+
+Parameters:
+  AppName:
+    Type: String
+    Default: devops-journey
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [development, staging, production]
+  DbEngineVersion:
+    Type: String
+    Default: "16.4"
+    Description: Verify with  aws rds describe-db-engine-versions --engine postgres
+  DbInstanceClass:
+    Type: String
+    Default: db.t3.micro
+
+Conditions:
+  IsProduction: !Equals [!Ref Environment, production]
+
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Database subnets
+      SubnetIds: !Split [",", {"Fn::ImportValue": !Sub "${AppName}-${Environment}-DbSubnets"}]
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: !Sub "${AppName}-${Environment}-db"
+      Engine: postgres
+      EngineVersion: !Ref DbEngineVersion
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: 20
+      MaxAllocatedStorage: 100
+      StorageType: gp3
+      StorageEncrypted: true
+      KmsKeyId: {"Fn::ImportValue": !Sub "${AppName}-${Environment}-KeyArn"}
+      DBName: appdb
+      MasterUsername: dbadmin
+      MasterUserPassword: !Sub
+        - "{{resolve:secretsmanager:${SecretArn}:SecretString:password}}"
+        - SecretArn: {"Fn::ImportValue": !Sub "${AppName}-${Environment}-SecretArn"}
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [{"Fn::ImportValue": !Sub "${AppName}-${Environment}-DbSgId"}]
+      PubliclyAccessible: false
+      MultiAZ: !If [IsProduction, true, false]
+      BackupRetentionPeriod: !If [IsProduction, 14, 7]
+      DeletionProtection: !If [IsProduction, true, false]
+      EnablePerformanceInsights: false
+
+Outputs:
+  DbEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+    Export: {Name: !Sub "${AppName}-${Environment}-DbEndpoint"}
+  DbId:
+    Value: !Ref Database
+    Export: {Name: !Sub "${AppName}-${Environment}-DbId"}
