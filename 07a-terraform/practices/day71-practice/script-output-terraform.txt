@@ -1,0 +1,13 @@
+============================================
+   TERRAFORM REFERENCE - Day 71
+============================================
+[ WORKFLOW ]  init > fmt > validate > plan -out > apply > destroy
+[ SYMBOLS ]   + create | ~ update | - destroy | -/+ replace
+[ BLOCKS ]    terraform provider resource data variable output locals module
+[ REFERENCE ] TYPE.NAME.ATTR   data.TYPE.NAME.ATTR   var.x   local.x
+[ STATE ]     maps config to real IDs; may hold secrets; never commit
+[ COMMIT ]    *.tf and .terraform.lock.hcl  (NOT tfstate, .terraform/)
+[ INSPECT ]   state list | state show | show | graph | output
+[ SAFETY ]    prevent_destroy, read every -/+, plan -out then apply it
+[ CREDS ]     never in .tf; use env vars / profiles / SSO / OIDC
+============================================

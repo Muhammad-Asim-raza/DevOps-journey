@@ -1,0 +1,6 @@
+=== S3 BUCKET WITH TERRAFORM ===
+Resources: bucket, versioning, SSE, public access block (Day 57 controls).
+default_tags gives consistent tagging. data aws_caller_identity reads
+account ID. random_id avoids global name collisions.
+force_destroy = true is lab-only.
+Destroyed everything at the end; confirmed with aws s3 ls.

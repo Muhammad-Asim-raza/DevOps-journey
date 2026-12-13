@@ -1,0 +1,8 @@
+=== TERRAFORM BASICS ===
+Declarative: describe desired state; Terraform diffs vs state + reality.
+Workflow: init, fmt, validate, plan, apply, destroy.
+Providers are plugins (local, aws, random). Versions pinned; lock file committed.
+Plan symbols + ~ - -/+. Review replacements carefully.
+Implicit dependencies come from references (aws_s3_bucket.demo.id).
+Drift demo: console change shown by plan and corrected by apply.
+State is JSON, may contain secrets, stays out of Git.
