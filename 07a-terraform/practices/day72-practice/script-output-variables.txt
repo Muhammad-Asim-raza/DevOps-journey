@@ -1,0 +1,14 @@
+============================================
+   TERRAFORM VARIABLES REFERENCE - Day 72
+============================================
+[ TYPES ]       string number bool list set map object tuple
+[ VARIABLE ]    type, default, description, validation, sensitive
+[ PRECEDENCE ]  default < terraform.tfvars/*.auto.tfvars < TF_VAR_ < -var-file/-var
+[ LOCALS ]      named expressions: local.name
+[ OUTPUTS ]     output {} value, description, sensitive
+[ LOOPS ]       for_each (keys, stable) | count (index, fragile)
+[ EXPRESSIONS ] cond ? a : b | [for x in l : f(x)] | { for k,v in m : k => v }
+[ DYNAMIC ]     dynamic "block" { for_each; content {} }
+[ SECRETS ]     sensitive hides output only; state still holds it
+[ CONSOLE ]     terraform console to test expressions
+============================================

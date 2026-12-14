@@ -1,0 +1,6 @@
+=== LOCALS, FOR_EACH, OUTPUTS ===
+for_each over toset(bucket_names): addresses by key.
+locals: name_prefix, is_prod, merged tags, conditional retention.
+Staging vs production plan diff observed (3rd bucket, 90 days).
+Outputs: map via for expression, ARNs list, sensitive-safe boolean.
+count vs for_each: removing a middle element with count shifts others.

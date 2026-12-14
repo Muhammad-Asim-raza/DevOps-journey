@@ -1,0 +1,4 @@
+=== VARIABLES ===
+Typed variables with validation (environment, app_name).
+tfvars per environment; precedence tested with TF_VAR_ and -var.
+sensitive = true hides display, not state contents.
