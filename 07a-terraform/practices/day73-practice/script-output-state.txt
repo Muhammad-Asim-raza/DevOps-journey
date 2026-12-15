@@ -1,0 +1,7 @@
+[ BACKEND ]  S3 + encrypt + versioning + lock (DynamoDB or use_lockfile)
+[ KEY ]      one state per environment: path/env/terraform.tfstate
+[ MIGRATE ]  terraform init -migrate-state
+[ SURGERY ]  state pull (backup) > mv/rm > plan
+[ REFACTOR ] moved {} ; ADOPT: import {} + plan
+[ RECOVER ]  restore S3 object version; force-unlock last resort
+[ SECURITY ] state holds secrets: private bucket, TLS, IAM-limited

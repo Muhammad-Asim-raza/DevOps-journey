@@ -1,0 +1,5 @@
+=== STATE COMMANDS ===
+state list/show/mv/rm/pull. Backup before surgery, plan after.
+moved block for refactors, import block to adopt existing resources.
+Recovery: restore previous S3 object version; force-unlock only after
+verifying nobody is applying.

@@ -1,0 +1,7 @@
+=== REMOTE STATE ===
+Bootstrap stack creates S3 (versioned, encrypted, private, TLS-only,
+prevent_destroy) and DynamoDB lock table (LockID).
+Backend blocks accept no variables; use -backend-config.
+init -migrate-state moved local state to S3; plan showed no changes.
+Second concurrent apply failed on the lock. Terraform 1.10+ offers
+use_lockfile (native S3 locking).
