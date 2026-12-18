@@ -1,0 +1,5 @@
+=== HANDS-ON ===
+modules/storage reused by envs/staging and envs/production.
+Separate state keys confirmed with aws s3 ls.
+production differs: 3 buckets, 90-day retention, no force_destroy.
+guard.sh and an account precondition added as safety rails.

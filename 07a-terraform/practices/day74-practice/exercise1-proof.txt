@@ -1,0 +1,7 @@
+=== ENVIRONMENT STRATEGIES ===
+Workspaces: same code and backend, state at env:/name/key. Convenient,
+but hidden context and weak isolation; best for ephemeral stacks.
+Directories + modules: separate backend key (or account), visible in
+review, divergence allowed. Preferred for long-lived environments.
+One root + -backend-config: possible; mismatched pairs are the risk.
+Strongest isolation: separate AWS accounts with assumed roles.

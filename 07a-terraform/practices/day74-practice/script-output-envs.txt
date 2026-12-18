@@ -1,0 +1,4 @@
+[ WORKSPACES ] new/select/show; terraform.workspace; weak isolation
+[ DIRECTORIES ] envs/<name> + modules/; separate state; recommended
+[ ACCOUNTS ]   strongest boundary; assume_role per environment
+[ GUARDS ]     prompt, account precondition, CI-only prod apply, prevent_destroy
