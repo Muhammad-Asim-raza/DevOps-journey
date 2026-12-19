@@ -1,0 +1,5 @@
+=== terraform_data ===
+Built in (1.4+), replaces null_resource. input/output stores a value;
+triggers_replace re-creates the resource when a value changes.
+Second apply was a no-op (idempotent); changing config_version replaced
+runner and appended a line to run-log.txt.

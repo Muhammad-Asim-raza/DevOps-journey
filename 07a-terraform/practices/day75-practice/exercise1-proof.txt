@@ -1,0 +1,8 @@
+=== DATA SOURCES ===
+Read-only lookups: caller identity, region, AZs, default VPC, subnets,
+latest AL2023 AMI, IAM policy documents. apply created 0 resources.
+Data reads happen at plan if arguments are known, else deferred to apply.
+Failure modes: no results, multiple results, deferred reads.
+most_recent AMI lookups cause future replacement: pin or ignore_changes.
+terraform_remote_state exposes the whole state to readers; prefer SSM
+parameters or tag-based lookups for cross-stack contracts.
