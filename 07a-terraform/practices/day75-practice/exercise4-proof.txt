@@ -1,0 +1,8 @@
+=== LIFECYCLE ===
+create_before_destroy: SG replaced as create-then-destroy using name_prefix.
+prevent_destroy: destroy failed with the protection error; guards only
+Terraform-planned deletes, not console deletes.
+ignore_changes: external edit to tags["Owner"] produced no diff.
+replace_triggered_by: changing app_version replaced worker (worker.log).
+removed block with destroy = false replaces manual state rm.
+Rule: unique-named resources + create_before_destroy need name_prefix.

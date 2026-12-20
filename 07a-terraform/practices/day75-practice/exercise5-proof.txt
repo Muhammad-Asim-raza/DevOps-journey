@@ -1,0 +1,6 @@
+=== VALIDATION LAYERS ===
+Variable validation (input shape), precondition (assumptions before),
+postcondition (results after, uses self), check (warn-only, ongoing).
+Demonstrated: wrong account failed with a readable message; non-t3
+instance type failed; AMI architecture postcondition on a data source;
+check block warned without blocking.

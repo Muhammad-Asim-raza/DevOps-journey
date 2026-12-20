@@ -1,0 +1,9 @@
+=== PROVISIONERS ===
+local-exec on create and destroy (when = destroy). Destroy-time
+provisioners reference only self, so values were stored in input.
+Re-apply did not rerun them. on_failure = continue vs default taint.
+Types: local-exec, remote-exec (+connection), file.
+Last resort because: not in plan, not idempotent, need connectivity
+and credentials, failures taint resources.
+Alternatives: user_data/cloud-init, Packer golden AMI, SSM, Ansible,
+container images, provider resources.

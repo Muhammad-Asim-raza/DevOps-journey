@@ -1,0 +1,15 @@
+============================================
+   TERRAFORM DAY 75 REFERENCE
+============================================
+[ DATA ]       read-only lookups; deferred if args unknown
+               aws_ami, aws_vpc, aws_subnets, aws_iam_policy_document
+[ REMOTE STATE ] exposes whole state; prefer SSM param / tag lookups
+[ terraform_data ] built-in; input/output; triggers_replace
+[ PROVISIONERS ]  last resort; create/destroy only; taint on fail;
+                  use user_data, Packer, SSM, Ansible instead
+[ LIFECYCLE ]  create_before_destroy | prevent_destroy |
+               ignore_changes | replace_triggered_by | removed{}
+[ GUARDS ]     validation (input) | precondition | postcondition | check
+[ RULES ]      unique names + CBD => name_prefix;
+               ignore_changes never 'all'; read every -/+
+============================================
