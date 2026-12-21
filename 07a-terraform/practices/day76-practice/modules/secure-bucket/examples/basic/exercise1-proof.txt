@@ -1,0 +1,8 @@
+=== MODULE BUILD ===
+Structure: main/variables/outputs/versions/README/examples/tests.
+Module has no provider block, only required_providers with a range.
+Inputs typed and described; optional() object with defaults;
+validation on name. Secure defaults (versioning on, force_destroy off).
+dynamic block creates the IA transition only when requested.
+Outputs are the public contract (id, arn, regional domain).
+examples/basic applied, verified encryption via CLI, destroyed.
