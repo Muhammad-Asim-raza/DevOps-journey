@@ -1,0 +1,6 @@
+=== CALLING MODULES ===
+for_each on a module block produced module.bucket["name"] addresses.
+State list showed module-prefixed resource addresses.
+Sources: local, Git tag, subdir, registry (+ version constraint).
+Git refs pinned to tags, never branches. Semver rules noted.
+Upgrade path: staging plan first, then promote.
