@@ -1,0 +1,5 @@
+=== MODULE TESTING ===
+terraform test with plan-only runs: default safety asserts,
+expect_failures on validation, KMS algorithm switch.
+Quality gates: fmt -check, validate, tflint, checkov (Day 51).
+Plan-only tests are free and fast; apply tests verify real behavior.

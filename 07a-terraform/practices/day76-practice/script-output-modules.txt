@@ -1,0 +1,15 @@
+============================================
+   TERRAFORM MODULES REFERENCE - Day 76
+============================================
+[ CONCEPT ]   module = function: variables in, outputs out
+[ LAYOUT ]    main variables outputs versions README examples tests
+[ RULES ]     one purpose | secure defaults | few required inputs
+              typed+validated | no provider blocks | no hardcoding
+[ INPUTS ]    optional(type, default) in objects; validation blocks
+[ CALLING ]   module "x" { source = ...; for_each/count allowed }
+[ ADDRESS ]   module.NAME["key"].TYPE.NAME ; outputs: module.NAME.OUT
+[ SOURCES ]   local | git::...?ref=TAG | registry + version
+[ SEMVER ]    MAJOR breaking | MINOR features | PATCH fixes
+[ TESTING ]   fmt, validate, tflint, checkov, terraform test
+[ SAFETY ]    moved{} for renames; providers = {} for aliases
+============================================

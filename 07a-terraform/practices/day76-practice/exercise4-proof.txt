@@ -1,0 +1,5 @@
+=== ANTI-PATTERNS ===
+God module, thin wrapper, provider inside module, hardcoded values,
+boolean explosion, unpinned sources, secret defaults, unsafe renames.
+Demonstrated passing an aliased provider via providers = {}.
+moved block inside a module protects every consumer on rename.
