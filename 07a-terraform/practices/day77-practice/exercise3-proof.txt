@@ -1,0 +1,6 @@
+=== DEPENDENCIES AND DATA ===
+References create edges; depends_on on modules only when hidden.
+for_each on a module gives keyed instances.
+Object outputs vs separate outputs trade-off.
+Cross-state contract through SSM parameters instead of remote_state.
+Reason to split states: lifecycle and blast radius differ.

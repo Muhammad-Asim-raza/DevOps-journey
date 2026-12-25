@@ -1,0 +1,8 @@
+=== COMPOSITION ===
+network module (cidrsubnet, count, optional NAT, free S3 endpoint)
+and secure-bucket composed in live/staging.
+Wiring: module.network.vpc_id -> security group,
+module.artifacts.arn -> IAM policy document.
+Plan showed network and bucket created in parallel; dependents ordered
+by references. terraform graph and state list inspected.
+enable_nat toggle adds 3 resources and ongoing cost.

@@ -1,0 +1,4 @@
+=== SAFE REFACTOR ===
+moved block from root resource to module address.
+Success criterion: plan shows moves and no destroy/create.
+Keep moved blocks until all environments have applied.

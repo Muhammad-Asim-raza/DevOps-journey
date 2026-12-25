@@ -1,0 +1,14 @@
+============================================
+   MODULE COMPOSITION REFERENCE - Day 77
+============================================
+[ PRINCIPLE ] compose flat; avoid deep nesting
+[ WIRING ]    module.A.output -> module.B input (edge in graph)
+[ ORDER ]     Terraform orders by references; unrelated run in parallel
+[ depends_on ] only for hidden dependencies; use sparingly on modules
+[ INSTANCES ] for_each on module => module.x["key"]
+[ DATA ]      objects for related groups; separate outputs for stability
+[ CROSS-STATE ] SSM parameters or tag lookups > remote_state
+[ REGISTRY ]  pin version; read source; verify inputs per version
+[ REFACTOR ]  moved {} then plan: moves only, no -/+
+[ COST ]      NAT behind a flag (Day 69)
+============================================

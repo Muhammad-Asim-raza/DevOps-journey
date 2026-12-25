@@ -1,0 +1,5 @@
+=== REGISTRY MODULE ===
+terraform-aws-modules/vpc/aws pinned ~> 5.0, planned only.
+Compared resource count and inputs with my own network module.
+Input names vary by version; read registry docs for the pinned version.
+Build vs buy criteria and vetting checklist written.
