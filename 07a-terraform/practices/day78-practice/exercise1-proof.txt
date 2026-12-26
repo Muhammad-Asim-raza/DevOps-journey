@@ -1,0 +1,6 @@
+=== OIDC BOOTSTRAP ===
+OIDC provider for token.actions.githubusercontent.com.
+Plan role: ReadOnlyAccess + state read + lock table; trusts PR and main sub.
+Apply role: scoped policy; trusts ONLY repo:...:environment:staging.
+Repo variables hold role ARNs and state bucket (identifiers, not secrets).
+Key rule: a job with environment: gets the environment-form sub claim.
