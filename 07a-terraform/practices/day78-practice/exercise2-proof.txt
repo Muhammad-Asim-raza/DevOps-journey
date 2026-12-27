@@ -1,0 +1,4 @@
+=== STACK UNDER CI ===
+Partial backend config (bucket via -backend-config) so no account ID in Git.
+Tested fmt, validate, plan locally before CI.
+Lock file committed with linux_amd64/arm64 and darwin_arm64 hashes.
