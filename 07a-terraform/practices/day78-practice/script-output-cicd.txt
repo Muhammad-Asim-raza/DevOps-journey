@@ -1,0 +1,14 @@
+============================================
+   TERRAFORM CI/CD REFERENCE - Day 78
+============================================
+[ FLOW ]     PR: fmt validate lint plan(comment) > review > merge >
+             plan(artifact) > approval > apply saved plan
+[ AUTH ]     GitHub OIDC > AWS role; no stored keys; 1-hour creds
+[ ROLES ]    plan = read-only (+lock); apply = scoped, env-gated
+[ SUB ]      pull_request | ref:refs/heads/main | environment:NAME
+[ SAFETY ]   saved plan, stale-plan rejection, concurrency group,
+             no cancel on apply, short artifact retention
+[ DRIFT ]    plan -detailed-exitcode: 0 clean 1 error 2 changes
+[ DEBUG ]    actionlint, local init/plan first, check sub claim
+[ NEVER ]    pull_request_target with cloud access; admin keys in secrets
+============================================

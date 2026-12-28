@@ -1,0 +1,6 @@
+=== APPLY WORKFLOW ===
+push to main: plan job (read-only role) -> saved plan artifact ->
+apply job in protected environment (apply role, sub=environment:staging).
+Applied the exact reviewed plan; stale plans are rejected by Terraform.
+cancel-in-progress false for apply; concurrency group prevents overlap.
+Approval gate requires GitHub environment reviewers.

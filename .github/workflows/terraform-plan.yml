@@ -1,0 +1,101 @@
+name: terraform-plan
+
+on:
+  pull_request:
+    paths:
+      - '07a-terraform/practices/day78-practice/**'
+      - '.github/workflows/terraform-plan.yml'
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: tf-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_DIR: 07a-terraform/practices/day78-practice/live/staging
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 07a-terraform/practices/day78-practice/live/staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC, read-only role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Init
+        run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: TFLint
+        run: |
+          tflint --init
+          tflint
+
+      - name: Checkov (report only on first runs)
+        run: |
+          pip install checkov
+          checkov -d . --framework terraform --compact --quiet --soft-fail
+
+      - name: Plan
+        id: plan
+        continue-on-error: true
+        run: |
+          set +e
+          terraform plan -out=tfplan -no-color > plan.txt 2>&1
+          code=$?
+          cat plan.txt
+          exit $code
+
+      - name: Comment plan on the pull request
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const file = process.env.TF_DIR + '/plan.txt';
+            let out = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : 'No plan output was produced.';
+            const max = 60000;
+            if (out.length > max) {
+              out = out.slice(0, max) + '\n... output truncated ...';
+            }
+            const fence = '`'.repeat(3);
+            const status = '${{ steps.plan.outcome }}';
+            const body = '### Terraform plan (staging): ' + status + '\n' + fence + '\n' + out + '\n' + fence;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+
+      - name: Fail the job if the plan failed
+        if: steps.plan.outcome == 'failure'
+        run: exit 1

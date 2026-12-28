@@ -1,0 +1,7 @@
+=== PR PLAN WORKFLOW ===
+Triggers on pull_request with path filter. Read-only role via OIDC.
+Steps: fmt -check, init (backend-config bucket from repo variable),
+validate, tflint, checkov soft-fail, plan to file.
+Plan posted as PR comment even on failure (continue-on-error + final fail).
+Used redirect, not tee (no pipefail by default).
+actionlint passed before pushing.
