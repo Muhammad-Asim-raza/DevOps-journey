@@ -1,0 +1,7 @@
+=== PLAN-LEVEL POLICY ===
+Produced plan JSON offline (mock credentials), queried
+resource_changes[].change.after/actions with OPA Rego via Conftest.
+Rules: required tags (tags_all includes default_tags), no admin ports
+open to 0.0.0.0/0, protected types never deleted; warn on large plans.
+Failed on bad config, passed after fix. Rules unit-tested with
+conftest verify.

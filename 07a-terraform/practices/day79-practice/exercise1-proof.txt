@@ -1,0 +1,6 @@
+=== STATIC SCANNING ===
+Scanned a deliberately bad config: open SSH, unencrypted bucket, no
+public access block. Fixed it and re-scanned. Remaining strict checks
+handled with inline #checkov:skip=ID:reason and .checkov.yaml.
+Rule: every skip carries a reason; prefer fixing.
+Trivy config as an alternative scanner.
