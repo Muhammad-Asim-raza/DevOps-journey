@@ -1,0 +1,4 @@
+=== DRIFT ALERTING ===
+Weekly plan -detailed-exitcode; exit 2 opens/updates a labeled GitHub
+issue containing the plan, exit 1 fails the run. One issue reused.
+Verified by changing a setting in the console and running manually.

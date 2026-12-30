@@ -1,0 +1,4 @@
+=== COST IN THE PR ===
+Infracost breakdown/diff concept; API key stored as a secret.
+Conftest warn rule for billable always-on resource types (NAT, EKS, RDS).
+Cost surfaced before merge; blocking is a business decision.

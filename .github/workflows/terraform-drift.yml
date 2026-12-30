@@ -8,6 +8,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  issues: write
 
 jobs:
   drift:
@@ -31,13 +32,50 @@ jobs:
       - name: Init
         run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
 
-      - name: Detect drift
+      - name: Plan for drift
+        id: plan
+        continue-on-error: true
         run: |
           set +e
           terraform plan -detailed-exitcode -no-color -input=false > plan.txt 2>&1
           code=$?
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
           cat plan.txt
-          if [ "$code" -eq 2 ]; then
-            echo "::error::Drift or unapplied changes detected. See the plan above."
-          fi
-          exit $code
+          exit 0
+
+      - name: Open or update drift issue
+        if: steps.plan.outputs.exitcode == '2'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const file = '07a-terraform/practices/day78-practice/live/staging/plan.txt';
+            let out = fs.readFileSync(file, 'utf8');
+            if (out.length > 50000) { out = out.slice(0, 50000) + '\n... truncated ...'; }
+            const fence = '`'.repeat(3);
+            const title = 'Terraform drift detected: staging';
+            const body = 'Weekly drift check found differences between code and AWS.\n\n'
+              + 'Decide: apply the code to revert the change, or update the code to match.\n\n'
+              + fence + '\n' + out + '\n' + fence
+              + '\n\nRun: ' + context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo
+              + '/actions/runs/' + context.runId;
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'terraform-drift'
+            });
+            const existing = issues.data.find(i => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: existing.number, body: body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title: title, body: body, labels: ['terraform-drift']
+              });
+            }
+
+      - name: Fail on plan errors
+        if: steps.plan.outputs.exitcode == '1'
+        run: exit 1

@@ -1,0 +1,15 @@
+============================================
+   TERRAFORM GUARDRAILS REFERENCE - Day 79
+============================================
+[ LAYERS ]    static scan | plan-level policy | runtime detection
+[ STATIC ]    checkov -d . | trivy config . | tflint
+[ SKIPS ]     #checkov:skip=ID:reason ; .checkov.yaml ; always a reason
+[ PLAN JSON ] terraform plan -out=f; terraform show -json f > f.json
+[ OPA ]       conftest test f.json --policy dir ; conftest verify
+[ FIELDS ]    resource_changes[].type/address/change.actions/change.after
+[ RULES ]     deny = block, warn = notice; tags_all includes default_tags
+[ OFFLINE ]   mock creds + skip_* flags let plan run without AWS
+[ DRIFT ]     plan -detailed-exitcode: 2 => open/update an issue
+[ ROLLOUT ]   report-only > fix > enforce; exceptions via reviewed PR
+[ BACKSTOP ]  AWS Config, SCPs, permission boundaries
+============================================

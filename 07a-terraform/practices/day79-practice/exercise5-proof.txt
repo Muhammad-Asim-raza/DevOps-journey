@@ -1,0 +1,5 @@
+=== PIPELINE INTEGRATION ===
+Plan JSON produced in CI (read-only role), conftest runs shared policy
+folder, failure blocks merge, output included in PR comment.
+Rollout plan: report-only, fix, enforce. Checkov soft-fail removed
+only after findings resolved.
