@@ -1,0 +1,10 @@
+=== PHASE 7A PROJECT PROOF ===
+Paste after your run:
+- terraform plan summary (X to add) for staging
+- curl -i to the ALB showing 200
+- aws ecs describe-services output (running = desired)
+- self-healing drill HTTP codes
+- drift drill plan snippet
+- conftest and checkov results (with reasons for any skips)
+- PR plan comment screenshot, approved apply run screenshot
+- destroy output and clean verification commands

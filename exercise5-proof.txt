@@ -1,4 +1,0 @@
-=== DRIFT WORKFLOW ===
-Weekly plan with -detailed-exitcode: 0 clean, 1 error, 2 drift.
-Uses read-only role (sub ref:refs/heads/main). Schedules run on the
-default branch only and pause after 60 days of repo inactivity.
